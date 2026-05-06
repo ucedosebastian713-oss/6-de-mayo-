@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FÚTBOL IA - V5.0 PRO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --rojo: #e63946; --oscuro: #1d3557; --verde: #10b981; --amarillo: #ffbe0b; --gris: #f8fafc; --borde: #e2e8f0; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: #fff; color: var(--oscuro); padding-bottom: 50px; }
+        
+        .nav { display: flex; justify-content: space-around; background: #fff; padding: 15px 0; position: sticky; top: 0; z-index: 100; border-bottom: 2px solid var(--borde); }
+        .nav button { background: none; border: none; color: var(--oscuro); font-weight: 800; font-size: 0.75rem; cursor: pointer; opacity: 0.5; text-transform: uppercase; }
+        .nav button.active { opacity: 1; color: var(--rojo); border-bottom: 2px solid var(--rojo); }
+
+        .container { padding: 15px; max-width: 500px; margin: auto; }
+        .hidden { display: none; }
+
+        label { font-weight: 800; font-size: 0.7rem; display: block; margin-top: 12px; color: var(--rojo); text-transform: uppercase; }
+        textarea { width: 100%; height: 70px; border: 1px solid var(--borde); border-radius: 8px; padding: 8px; font-size: 10px; background: var(--gris); margin-top: 5px; }
+        select { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid var(--borde); font-weight: 600; background: var(--gris); }
+
+        .btn-main { background: var(--rojo); color: white; border: none; padding: 16px; border-radius: 12px; font-weight: 800; width: 100%; text-transform: uppercase; font-size: 0.85rem; margin-top: 10px; cursor: pointer; }
+        .btn-top { background: var(--amarillo); color: var(--oscuro); border: 2px solid var(--oscuro); padding: 15px; border-radius: 12px; font-weight: 800; width: 100%; text-transform: uppercase; font-size: 0.8rem; margin: 15px 0; cursor: pointer; }
+
+        #top-bet-card { background: #fff9c4; border: 2px dashed #fbc02d; padding: 20px; border-radius: 15px; text-align: center; margin-top: 15px; display: none; animation: fadeIn 0.5s ease; }
+        #top-bet-card strong { font-size: 1.4rem; color: #f57f17; display: block; margin-top: 5px; }
+
+        #ia-box { background: var(--oscuro); color: white; padding: 20px; border-radius: 15px; margin-top: 25px; line-height: 1.6; font-size: 0.85rem; border-left: 5px solid var(--amarillo); }
+        #ia-box h3 { color: var(--amarillo); font-size: 0.9rem; margin-bottom: 10px; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 5px; }
+        #ia-text b { color: var(--amarillo); }
+
+        .acc { margin-top: 15px; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; background: #fff; }
+        .acc-header { background: var(--gris); padding: 15px; font-weight: 800; font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer; text-transform: uppercase; }
+        .acc-body { padding: 15px; display: none; }
+        .acc.open .acc-body { display: block; }
+
+        .section-title { font-size: 0.65rem; font-weight: 800; color: #94a3b8; margin: 15px 0 8px 0; padding-bottom: 4px; border-bottom: 1px solid var(--gris); text-transform: uppercase; display: block; }
+
+        .grid-circ { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+        .grid-circ-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; text-align: center; }
+        
+        .circle-box { position: relative; width: 85px; margin: auto; display: flex; flex-direction: column; align-items: center; }
+        .circle-svg-container { position: relative; width: 75px; height: 75px; }
+        svg { transform: rotate(-90deg); width: 75px; height: 75px; }
+        circle { fill: none; stroke-width: 8; stroke-linecap: round; }
+        .bg-c { stroke: var(--borde); }
+        .perc-txt { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-weight: 800; font-size: 0.95rem; }
+        .label-c { font-size: 0.6rem; font-weight: 800; color: #475569; margin-top: 6px; text-align: center; text-transform: uppercase; }
+
+        .bar-row { margin-bottom: 12px; }
+        .bar-info { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 800; margin-bottom: 4px; }
+        .bar-bg { background: var(--borde); height: 10px; border-radius: 5px; overflow: hidden; }
+        .bar-fg { height: 100%; transition: width 0.6s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<nav class="nav">
+    <button id="n-config" class="active" onclick="tab('config')">LIGAS</button>
+    <button id="n-calc" onclick="tab('calc')">ANALIZADOR</button>
+</nav>
+
+<div class="container">
+    <div id="screen-config">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <div><label>FT Local</label><textarea id="in-f-l"></textarea></div>
+            <div><label>FT Visita</label><textarea id="in-f-v"></textarea></div>
+            <div><label>HT Local</label><textarea id="in-h-l"></textarea></div>
+            <div><label>HT Visita</label><textarea id="in-h-v"></textarea></div>
+            <div><label>SH Local</label><textarea id="in-s-l"></textarea></div>
+            <div><label>SH Visita</label><textarea id="in-s-v"></textarea></div>
+        </div>
+        <button class="btn-main" onclick="saveAndProcess()">Guardar Datos</button>
+    </div>
+
+    <div id="screen-calc" class="hidden">
+        <div style="display: flex; gap: 10px;">
+            <div style="flex:1"><label>Local</label><select id="sel-l"></select></div>
+            <div style="flex:1"><label>Visita</label><select id="sel-v"></select></div>
+        </div>
+        <button class="btn-main" onclick="runAnalysis()">ANALIZAR PARTIDO</button>
+
+        <div id="top-bet-card"></div>
+        <button class="btn-top" onclick="getTopBet()">⭐ GENERAR SUGERENCIA TOP</button>
+
+        <div class="acc open" onclick="toggleAcc(this)">
+            <div class="acc-header">Ganador 1X2 <span>▼</span></div>
+            <div class="acc-body">
+                <span class="section-title">Full Time</span><div class="grid-circ" id="res-ft"></div>
+                <span class="section-title">Primer Tiempo</span><div class="grid-circ" id="res-ht"></div>
+                <span class="section-title">Segundo Tiempo</span><div class="grid-circ" id="res-sh"></div>
+            </div>
+        </div>
+
+        <div class="acc open" onclick="toggleAcc(this)">
+            <div class="acc-header">Equipo Marca <span>▼</span></div>
+            <div class="acc-body">
+                <span class="section-title">HT</span><div class="grid-circ-2" id="marca-ht"></div>
+                <span class="section-title">SH</span><div class="grid-circ-2" id="marca-sh"></div>
+            </div>
+        </div>
+
+        <div id="ia-box" class="hidden">
+            <h3>ANÁLISIS ESTRATÉGICO IA</h3>
+            <div id="ia-text"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let DATA = {};
+    let RES = {};
+    const KEYS = ['in-f-l', 'in-f-v', 'in-h-l', 'in-h-v', 'in-s-l', 'in-s-v'];
+
+    window.onload = () => { KEYS.forEach(k => { const v = localStorage.getItem(k); if(v) document.getElementById(k).value = v; }); };
+
+    function tab(s) {
+        document.getElementById('screen-config').classList.toggle('hidden', s !== 'config');
+        document.getElementById('screen-calc').classList.toggle('hidden', s !== 'calc');
+        document.getElementById('n-config').classList.toggle('active', s === 'config');
+        document.getElementById('n-calc').classList.toggle('active', s === 'calc');
+    }
+
+    function toggleAcc(el) { el.classList.toggle('open'); }
+
+    function parse(txt) {
+        const lines = txt.trim().split('\n');
+        let teams = [], sumGF = 0, sumGC = 0, sumPJ = 0;
+        lines.forEach(line => {
+            const cols = line.split(/\t|\s{2,}/);
+            if(cols.length >= 8) {
+                const pj = parseInt(cols[2]), gf = parseInt(cols[6]), gc = parseInt(cols[7]);
+                teams.push({ name: cols[1].trim(), pj, gf, gc, avgF: gf/pj, avgC: gc/pj });
+                sumGF += gf; sumGC += gc; sumPJ += pj;
+            }
+        });
+        return { teams, ligaGF: sumGF/sumPJ, ligaGC: sumGC/sumPJ };
+    }
+
+    function saveAndProcess() {
+        KEYS.forEach(k => localStorage.setItem(k, document.getElementById(k).value));
+        DATA = {
+            ft: { l: parse(document.getElementById('in-f-l').value), v: parse(document.getElementById('in-f-v').value) },
+            ht: { l: parse(document.getElementById('in-h-l').value), v: parse(document.getElementById('in-h-v').value) },
+            sh: { l: parse(document.getElementById('in-s-l').value), v: parse(document.getElementById('in-s-v').value) }
+        };
+        const opt = DATA.ft.l.teams.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+        document.getElementById('sel-l').innerHTML = opt;
+        document.getElementById('sel-v').innerHTML = opt;
+        tab('calc');
+    }
+
+    function fact(n) { return n <= 1 ? 1 : n * fact(n-1); }
+
+    function calculate(segment, nL, nV) {
+        const tL = segment.l.teams.find(t => t.name === nL);
+        const tV = segment.v.teams.find(t => t.name === nV);
+        const expL = (tL.avgF / segment.l.ligaGF) * (tV.avgC / segment.v.ligaGC) * segment.l.ligaGF;
+        const expV = (tV.avgF / segment.v.ligaGF) * (tL.avgC / segment.l.ligaGC) * segment.v.ligaGF;
+        let m = [], pL=0, pE=0, pV=0;
+        for(let i=0; i<8; i++) {
+            m[i] = [];
+            for(let j=0; j<8; j++) {
+                let p = (Math.exp(-expL) * Math.pow(expL, i) / fact(i)) * (Math.exp(-expV) * Math.pow(expV, j) / fact(j));
+                m[i][j] = p;
+                if(i > j) pL += p; else if(i === j) pE += p; else pV += p;
+            }
+        }
+        const total = pL+pE+pV;
+        return { l: (pL/total)*100, e: (pE/total)*100, v: (pV/total)*100, matrix: m, expL, expV };
+    }
+
+    function runAnalysis() {
+        const nL = document.getElementById('sel-l').value;
+        const nV = document.getElementById('sel-v').value;
+        RES.ft = calculate(DATA.ft, nL, nV);
+        RES.ht = calculate(DATA.ht, nL, nV);
+        RES.sh = calculate(DATA.sh, nL, nV);
+
+        render1x2('res-ft', RES.ft);
+        render1x2('res-ht', RES.ht);
+        render1x2('res-sh', RES.sh);
+        renderMarca('marca-ht', RES.ht, "HT");
+        renderMarca('marca-sh', RES.sh, "SH");
+
+        document.getElementById('ia-box').classList.remove('hidden');
+        generateIA(nL, nV);
+        document.getElementById('top-bet-card').style.display = 'none';
+    }
+
+    function getCol(p) { return p >= 60 ? '#10b981' : p >= 40 ? '#f59e0b' : '#ef4444'; }
+
+    function render1x2(id, r) { document.getElementById(id).innerHTML = circle('LOCAL', r.l) + circle('EMPATE', r.e) + circle('VISITA', r.v); }
+
+    function renderMarca(id, r, seg) {
+        let pL = 0, pV = 0;
+        for(let i=1; i<8; i++) for(let j=0; j<8; j++) pL += r.matrix[i][j];
+        for(let i=0; i<8; i++) for(let j=1; j<8; j++) pV += r.matrix[i][j];
+        document.getElementById(id).innerHTML = circle(`L MARCA ${seg}`, pL*100) + circle(`V MARCA ${seg}`, pV*100);
+    }
+
+    function circle(label, p) {
+        const circ = 188;
+        const offset = circ - (circ * p / 100);
+        return `<div class="circle-box"><div class="circle-svg-container"><svg><circle class="bg-c" cx="37.5" cy="37.5" r="30"/><circle cx="37.5" cy="37.5" r="30" stroke="${getCol(p)}" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/></svg><div class="perc-txt">${Math.round(p)}%</div></div><span class="label-c">${label}</span></div>`;
+    }
+
+    function getProb(r, m) {
+        let p = 0;
+        for(let i=0; i<8; i++) for(let j=0; j<8; j++) if(i+j > m) p += r.matrix[i][j];
+        return p*100;
+    }
+
+    function getTopBet() {
+        const ht = RES.ht, sh = RES.sh;
+        let pLH = getM(ht, 'l'), pVH = getM(ht, 'v'), pLS = getM(sh, 'l'), pVS = getM(sh, 'v');
+        let list = [
+            {n: 'OVER 0.5 HT', p: getProb(ht, 0.5)}, {n: 'OVER 1.5 HT', p: getProb(ht, 1.5)},
+            {n: 'OVER 0.5 SH', p: getProb(sh, 0.5)}, {n: 'LOCAL MARCA HT', p: pLH},
+            {n: 'VISITA MARCA HT', p: pVH}, {n: 'LOCAL MARCA SH', p: pLS}, {n: 'VISITA MARCA SH', p: pVS}
+        ];
+        list.sort((a,b) => b.p - a.p);
+        const top = list[0];
+        const card = document.getElementById('top-bet-card');
+        card.style.display = 'block';
+        card.innerHTML = `<small>🎯 SUGERENCIA TOP (HT/SH)</small><strong>${top.n}</strong><span style="color:var(--verde); font-weight:800; font-size:1.5rem;">${Math.round(top.p)}% Confianza</span>`;
+        card.scrollIntoView({behavior: 'smooth'});
+    }
+
+    function getM(r, type) {
+        let p = 0;
+        if(type==='l') { for(let i=1; i<8; i++) for(let j=0; j<8; j++) p += r.matrix[i][j]; }
+        else { for(let i=0; i<8; i++) for(let j=1; j<8; j++) p += r.matrix[i][j]; }
+        return p*100;
+    }
+
+    function generateIA(nL, nV) {
+        const h = RES.ht, s = RES.sh, f = RES.ft;
+        let t = `Análisis experto para <b>${nL} vs ${nV}</b>:<br><br>`;
+        if(h.expL + h.expV > s.expL + s.expV) t += `• <b>Fuerza en HT:</b> Se detecta mayor volumen ofensivo en el primer tiempo. Las defensas suelen ceder temprano.<br>`;
+        else t += `• <b>Fuerza en SH:</b> El partido tiende a romperse en la segunda mitad. Los promedios indican mayor efectividad tardía.<br>`;
+
+        if(getM(h, 'l') > 65 && getM(h, 'v') > 65) t += `• <b>Escenario BTTS HT:</b> Alta probabilidad de que ambos equipos anoten antes del descanso.<br>`;
+        
+        const bestHT = getProb(h, 0.5);
+        const bestSH = getProb(s, 0.5);
+        let finalSug = (bestHT > bestSH) ? "OVER 0.5 HT" : "OVER 0.5 SH";
+        if(f.l > 70) finalSug = "LOCAL GANA (FT)";
+        
+        t += `<br><b>🎯 RECOMENDACIÓN:</b> Basado en los segmentos, la opción más sólida es <b>${finalSug}</b>.`;
+        document.getElementById('ia-text').innerHTML = t;
+    }
+</script>
+</body>
+</html>
